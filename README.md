@@ -2,6 +2,8 @@
 
 An AI ghostwriting assistant. Speak or type an idea, answer a couple of follow-up questions, and turn the conversation into a finished piece of writing.
 
+**Live demo:** https://voicebuddy-rp7r.onrender.com  
+
 ## Features
 
 - **Voice or text input**, using the browser's speech recognition (Chrome and other Chromium browsers)
@@ -56,20 +58,13 @@ cd ../server && npm install && npm run db:setup && NODE_ENV=production npm start
 
 Set `DATABASE_URL`, `SESSION_SECRET` and `GEMINI_API_KEY` on your host. Production mode expects HTTPS, because the session cookie is marked secure.
 
+Set `GEMINI_MODEL` to use a different model, such as `gemini-3.5-flash-lite`.
+
 ## Deploy to Render
 
 1. Create a hosted PostgreSQL database, for example on [Neon](https://neon.tech), and create the tables with `npm run db:setup`.
 2. In Render, choose **New > Blueprint** and select this repository. `render.yaml` holds the build settings.
 3. Enter `DATABASE_URL` and `GEMINI_API_KEY` when asked. Render generates `SESSION_SECRET`.
-
-## Deploy to Vercel
-
-1. Create a hosted PostgreSQL database, for example on [Neon](https://neon.tech).
-2. Create the tables once, from your machine, with `DATABASE_URL` in `server/.env` temporarily set to the hosted database: `cd server && npm run db:setup`
-3. Import the repository into Vercel. `vercel.json` already holds the build settings, so keep the root directory as the repository root.
-4. Add the environment variables `DATABASE_URL`, `SESSION_SECRET` and `GEMINI_API_KEY`, then deploy.
-
-Rate limits are kept in memory, so on serverless hosting they apply per instance and are only a soft limit.
 
 ## Security
 
