@@ -19,7 +19,6 @@ import edit_icon from './edit_icon.png'
 import back_icon from './back_icon.png'
 import copy_icon from './copy_icon.png'
 import download_icon from './download_icon.png'
-import google_icon from './google_icon.png'
 import logo from './logo.png'
 
 export const assets = {
@@ -44,6 +43,5 @@ export const assets = {
     back_icon,
     copy_icon,
     download_icon,
-    google_icon,
     logo
 }

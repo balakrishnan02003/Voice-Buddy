@@ -1,6 +1,6 @@
 import "./Sidebar.css";
 import { assets } from "../../../Assets/assets";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { Context } from "../../../context/ContextFile";
 
 const Sidebar = ({ isCollapsed, toggleSidebar }) => {
@@ -18,14 +18,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
   const [renamedTitle, setRenamedTitle] = useState('');
   const [hoveredChatId, setHoveredChatId] = useState(null);
 
-  // Debug: Log conversations on component mount and updates
-  useEffect(() => {
-    console.log("Conversations:", conversations);
-    console.log("Current conversation:", currentConversation);
-  }, [conversations, currentConversation]);
-
   const selectConversation = (conversation) => {
-    console.log("Selecting conversation:", conversation);
     setCurrentConversation(conversation);
     setActiveOptionsId(null);
     setRenameId(null);
@@ -59,25 +52,8 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
   const deleteConversation = (e, id) => {
     e.stopPropagation();
     
-    // Use the context method to delete the conversation
-    if (contextDeleteConversation) {
-      contextDeleteConversation(id);
-    }
-    // If the deleted conversation was the current one, create a new chat
-    if (currentConversation?.id === id) {
-      newChat();
-    }
+    contextDeleteConversation(id);
     setActiveOptionsId(null);
-  };
-
-  // Truncate title to first 3 words
-  const truncateTitle = (title) => {
-    if (!title) return "New Chat";
-    
-    const words = title.split(' ');
-    if (words.length <= 3) return title;
-    
-    return words.slice(0, 3).join(' ') + '...';
   };
 
   return (
@@ -105,9 +81,6 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
             <p className="recent-title">Recent Chats</p>
             <div className="recent-list">
               {conversations.slice().reverse().map((conversation) => {
-                // Debug: Log each conversation being rendered
-                console.log("Rendering conversation:", conversation.id, conversation.title);
-                
                 return (
                   <div 
                     key={conversation.id}

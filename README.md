@@ -1,66 +1,83 @@
-# Voice-Buddy
-📌 About the Project
+# VoiceBuddy
 
-VoiceBuddy is an AI-powered ghostwriting assistant designed to help users overcome writer’s block and create high-quality content faster. Users can provide input through voice or text, and the system intelligently asks follow-up questions to understand context and generate refined outputs in various formats.
+An AI ghostwriting assistant. Speak or type an idea, answer a couple of follow-up questions, and turn the conversation into a finished piece of writing.
 
-The project focuses on improving creativity, productivity, and content personalization through an interactive, chat-style experience.
+## Features
 
-✨ Key Features
+- **Voice or text input**, using the browser's speech recognition (Chrome and other Chromium browsers)
+- **Follow-up questions** that draw out more context before anything is written
+- **Six output formats:** YouTube script, tweet, LinkedIn post, essay, letter and to-do list
+- **Presets:** give a writing sample and instructions for each format
+- **Edit with AI:** "make it shorter", "make it more formal"
+- Saved chats that you can rename and delete
 
-🎤 Voice & Text Input – Supports real-time voice capture using browser speech recognition and manual text entry.
+## Tech stack
 
-🤖 AI-Powered Writing Assistance – Generates content like:
+| Layer    | Tools                                      |
+|----------|--------------------------------------------|
+| Frontend | React, React Router                        |
+| Backend  | Node.js, Express                           |
+| Database | PostgreSQL                                 |
+| Auth     | Email and password, server-side sessions   |
+| AI       | Google Gemini API                          |
 
-YouTube scripts
+## Run it locally
 
-Tweets / Threads
+You need Node.js 20.12 or newer, PostgreSQL, and a [Gemini API key](https://aistudio.google.com/apikey).
 
-Essays
+**1. Backend**
 
-Journals
+```bash
+cd server
+npm install
+cp .env.example .env    # then fill in the database password, session secret and API key
+npm run db:setup        # creates the database and tables
+npm run dev             # http://localhost:4000
+```
 
-Blog posts
+**2. Frontend**, in a second terminal
 
-🧠 Context-Aware Follow-Up Questions – Asks smart questions to enrich user ideas before generation.
+```bash
+cd voice-buddy
+npm install
+npm start               # http://localhost:3000
+```
 
-🎛️ Custom Presets – Users can control tone, length, and style for each content type.
+The development server forwards `/api` requests to the backend.
 
-💬 Chat-Style Interface – Inspired by ChatGPT-style UI with:
+## Production
 
-Sidebar for conversations
+Build the frontend, then start the server, which serves both the app and the API:
 
-Main content panel for writing
+```bash
+cd voice-buddy && npm install && npm run build
+cd ../server && npm install && npm run db:setup && NODE_ENV=production npm start
+```
 
-✏️ Interactive Editing – Users can give natural language commands like:
+Set `DATABASE_URL`, `SESSION_SECRET` and `GEMINI_API_KEY` on your host. Production mode expects HTTPS, because the session cookie is marked secure.
 
-“Make this shorter”
+## Security
 
-“Make it more formal”
+- Passwords are hashed with bcrypt.
+- The session lives in an `httpOnly`, `SameSite=Lax` cookie.
+- The Gemini key stays on the server and never reaches the browser.
+- SQL queries are parameterised, and every chat lookup is limited to its owner.
+- Login, sign-up and AI requests are rate limited.
 
-“Turn this into a tweet”
+Not included yet: password reset and email verification.
 
-🛠️ Tech Stack
+## Tests
 
-Frontend: HTML, CSS, JavaScript
+```bash
+cd voice-buddy && npm test
+cd server && TEST_DATABASE_URL=postgres://postgres:password@localhost:5432/voicebuddy_test npm test
+```
 
-Backend & Database: Firebase
+The server tests create users, so point them at a throwaway database. Without `TEST_DATABASE_URL` they are skipped.
 
-Voice Input: Web Speech API
+## Project layout
 
-Version Control: Git & GitHub
-
-🚀 How It Works
-
-User speaks or types their idea.
-
-VoiceBuddy analyzes the input and asks clarifying questions.
-
-User answers the questions to provide more context.
-
-AI generates content in the selected format.
-
-User can refine the output using simple editing commands.
-
-## 🚀 Live Demo
-[View the deployed application](https://voicebuddy-7c464.web.app/)
-
+```
+server/       Express API, database schema, API tests
+voice-buddy/  React app
+```

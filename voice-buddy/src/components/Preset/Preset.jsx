@@ -1,56 +1,14 @@
-import { useState, useContext, useEffect } from "react";
+import { useState, useContext } from "react";
 import { Context } from "../../context/ContextFile";
 import { assets } from "../../Assets/assets";
-import { getAuth } from "firebase/auth";
-import { saveUserPresets, getUserPresets } from "../../config/firestoreService";
 import "./Preset.css";
 
 const Preset = ({ onBackToMainbar }) => {
-  const { presets, savePresets } = useContext(Context);
+  const { presets, savePreset } = useContext(Context);
   const [selectedFormat, setSelectedFormat] = useState(null);
   const [showSampleBox, setShowSampleBox] = useState(false);
   const [sampleContent, setSampleContent] = useState("");
   const [instructions, setInstructions] = useState("");
-  const [savedPresets, setSavedPresets] = useState({});
-
-  // Load saved presets on component mount
-  useEffect(() => {
-    const loadPresets = async () => {
-      const auth = getAuth();
-      const user = auth.currentUser;
-      if (user) {
-        try {
-          // First, try to get presets from Firestore
-          const firestorePresets = await getUserPresets(user.uid);
-          
-          // If Firestore presets exist, use them
-          if (Object.keys(firestorePresets).length > 0) {
-            setSavedPresets(firestorePresets);
-            localStorage.setItem('presets', JSON.stringify(firestorePresets));
-          } else {
-            // If no Firestore presets, check localStorage
-            const localPresets = localStorage.getItem('presets');
-            if (localPresets) {
-              const parsedLocalPresets = JSON.parse(localPresets);
-              setSavedPresets(parsedLocalPresets);
-              
-              // Save local presets to Firestore as a backup
-              await saveUserPresets(user.uid, parsedLocalPresets);
-            }
-          }
-        } catch (error) {
-          console.error("Error loading presets:", error);
-          
-          // Fallback to localStorage if Firestore fails
-          const localPresets = localStorage.getItem('presets');
-          if (localPresets) {
-            setSavedPresets(JSON.parse(localPresets));
-          }
-        }
-      }
-    };
-    loadPresets();
-  }, []);
 
   const formats = [
     'YouTube Script', 
@@ -66,46 +24,18 @@ const Preset = ({ onBackToMainbar }) => {
     setShowSampleBox(true);
     
     // Populate existing preset if it exists
-    const existingPreset = savedPresets[format] || {};
+    const existingPreset = presets[format] || {};
     setSampleContent(existingPreset.sampleContent || "");
     setInstructions(existingPreset.instructions || "");
   };
 
   const handleSave = async () => {
-    const auth = getAuth();
-    const user = auth.currentUser;
-    
-    if (!user) {
-      alert("Please log in to save presets");
-      return;
-    }
-
-    // Save preset data
-    const presetData = {
-      format: selectedFormat,
-      sampleContent,
-      instructions
-    };
-    
-    // Update local state
-    const updatedPresets = {
-      ...savedPresets,
-      [selectedFormat]: presetData
-    };
-    setSavedPresets(updatedPresets);
-    
-    // Save to Firestore
     try {
-      await saveUserPresets(user.uid, updatedPresets);
-      
-      // Update localStorage 
-      localStorage.setItem('presets', JSON.stringify(updatedPresets));
-      
+      await savePreset(selectedFormat, { sampleContent, instructions });
       // Close the sample box and return to format selection
       setShowSampleBox(false);
     } catch (error) {
-      console.error("Error saving presets:", error);
-      alert("Failed to save presets. Please try again.");
+      alert(error.message);
     }
   };
 

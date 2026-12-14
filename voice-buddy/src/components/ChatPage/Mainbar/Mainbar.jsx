@@ -1,11 +1,10 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { getAuth } from "firebase/auth";
+import { useAuth } from "../../../context/AuthContext";
 import { assets } from "../../../Assets/assets";
 import "./Mainbar.css";
 import { Context } from "../../../context/ContextFile";
 import Preset from "../../Preset/Preset";
 import Result from "../../Result/Result";
-import { useNavigate } from 'react-router-dom';
 
 
 const Mainbar = ({ sidebarCollapsed }) => {
@@ -16,11 +15,12 @@ const Mainbar = ({ sidebarCollapsed }) => {
     showResults,
     setShowResults, // Added this line to fix the error
     loading,
+    pendingMessage,
+    error,
     onSent,
-    showResultPage,
-    logout
+    showResultPage
   } = useContext(Context);
-  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [profileDropdownActive, setProfileDropdownActive] = useState(false);
   const resultContainerRef = useRef(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -71,7 +71,7 @@ const Mainbar = ({ sidebarCollapsed }) => {
     if (resultContainerRef.current) {
       resultContainerRef.current.scrollTop = resultContainerRef.current.scrollHeight;
     }
-  }, [currentConversation, loading, showGenerateOptions]);
+  }, [currentConversation, loading, error, showGenerateOptions]);
 
   // Set showResults based on currentConversation
   useEffect(() => {
@@ -116,25 +116,12 @@ const Mainbar = ({ sidebarCollapsed }) => {
 
   // Handle sending messages
   const handleSendMessage = () => {
-    if (input.trim()) {
-      onSent();
-      setInput(""); // Clear input field after sending
-      
-      // Add a small delay then scroll to the bottom to see new messages
-      setTimeout(() => {
-        if (resultContainerRef.current) {
-          resultContainerRef.current.scrollTop = resultContainerRef.current.scrollHeight;
-        }
-      }, 100);
-    }
+    setShowGenerateOptions(false);
+    onSent();
   };
 
   // Get user initials for avatar
-  const getUserInitial = () => {
-    const user = getAuth().currentUser;
-    const name = user?.displayName || user?.email || "?";
-    return name.charAt(0).toUpperCase();
-  };
+  const getUserInitial = () => (user?.name || user?.email || "?").charAt(0).toUpperCase();
 
   // Handle generate button
   const handleGenerate = () => {
@@ -160,9 +147,10 @@ const Mainbar = ({ sidebarCollapsed }) => {
 
   // Render conversation messages
   const renderMessages = () => {
-    if (!currentConversation || currentConversation.messages.length === 0) return null;
-  
-    return currentConversation.messages.map((msg, index) => (
+    const messages = [...(currentConversation?.messages || [])];
+    if (pendingMessage) messages.push({ role: "user", content: pendingMessage });
+
+    return messages.map((msg, index) => (
       <div key={index} className={`message ${msg.role === 'user' ? 'user-message' : 'ai-message'}`}>
         <div className="message-avatar">
           {msg.role === 'user' ? (
@@ -203,10 +191,9 @@ const Mainbar = ({ sidebarCollapsed }) => {
     );
   };
   
-  // Use the logout function from context
+  // Log out
   const handleLogout = async () => {
     try {
-      // Simply call the context's logout function
       await logout();
     } catch (error) {
       console.error("Logout error:", error);
@@ -277,6 +264,8 @@ const Mainbar = ({ sidebarCollapsed }) => {
                 </div>
               )}
               
+              {error && <div className="chat-error" role="alert">{error}</div>}
+
               {/* Generate Options */}
               {showGenerateOptions && renderGenerateOptions()}
             </div>
@@ -306,7 +295,7 @@ const Mainbar = ({ sidebarCollapsed }) => {
                   className="mic-icon" 
                 />
               </button>
-              <button className="send-button" onClick={handleSendMessage}>
+              <button className="send-button" onClick={handleSendMessage} disabled={loading}>
                 <img src={assets.send_icon} alt="Send" className="send-icon" />
               </button>
             </div>
@@ -314,7 +303,7 @@ const Mainbar = ({ sidebarCollapsed }) => {
           
           {/* Generate Button - Shown after any conversation has started */}
           {currentConversation && currentConversation.messages && currentConversation.messages.length > 1 && (
-            <button className="generate-button" onClick={handleGenerate}>
+            <button className="generate-button" onClick={handleGenerate} disabled={loading}>
               Generate
             </button>
           )}

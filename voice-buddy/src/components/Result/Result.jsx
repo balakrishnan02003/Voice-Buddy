@@ -79,7 +79,7 @@ const Result = () => {
       const editedContent = await editContentWithAI(generatedContent, editInstructions);
       setGeneratedContent(editedContent);
     } catch (error) {
-      console.error("Error editing content:", error);
+      alert(error.message); // the original content stays as it was
     } finally {
       setIsEditing(false);
       setShowEditModal(false);

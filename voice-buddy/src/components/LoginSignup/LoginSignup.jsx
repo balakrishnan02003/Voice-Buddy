@@ -1,19 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { auth, googleProvider } from "../../config/firebaseConfig";
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  updateProfile,
-} from "firebase/auth";
+import { useAuth } from "../../context/AuthContext";
 import "./LoginSignup.css";
 
 // Import assets
 import personIcon from "../../Assets/person.png";
 import emailIcon from "../../Assets/email.png";
 import passwordIcon from "../../Assets/password.png";
-import googleIcon from "../../Assets/google_icon.png";
 import logo from "../../Assets/logo.png";
 
 const LoginSignup = () => {
@@ -22,8 +15,13 @@ const LoginSignup = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const navigate = useNavigate();
+  const { user, signup, login } = useAuth();
+
+  // Already signed in, or just signed in
+  useEffect(() => {
+    if (user) navigate("/chat", { replace: true });
+  }, [user, navigate]);
 
   // Reset form when tab changes
   useEffect(() => {
@@ -32,74 +30,20 @@ const LoginSignup = () => {
     setEmail("");
     setPassword("");
     setError("");
-    setSuccess("");
   }, [activeTab]);
 
-  // Simple error handler
-  const handleError = (errorCode) => {
-    const errorMessages = {
-      "auth/email-already-in-use": "This email is already registered. Try logging in.",
-      "auth/invalid-email": "Invalid email format. Please enter a valid email.",
-      "auth/weak-password": "Password is too weak. Use at least 6 characters.",
-      "auth/invalid-credential": "Incorrect email or password. Try again.",
-      "auth/user-not-found": "No account found with this email. Please sign up.",
-      "auth/popup-closed-by-user": "Google Sign-In was canceled. Try again.",
-      "auth/missing-email": "Please enter an email address.",
-    };
-    
-    return errorMessages[errorCode] || "Something went wrong. Please try again.";
-  };
-
-  // Handle email/password auth
-  const handleSubmit = async () => {
-    // Clear previous messages
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError("");
-    setSuccess("");
-    
-    try {
-      if (!email) {
-        setError("Please enter your email address.");
-        return;
-      }
-      
-      if (!password) {
-        setError("Please enter your password.");
-        return;
-      }
-      
-      if (activeTab === "Sign Up") {
-        const { user } = await createUserWithEmailAndPassword(auth, email, password);
-        if (name.trim()) {
-          // The account already exists here, so a failure must not fail the signup
-          await updateProfile(user, { displayName: name.trim() })
-            .catch((err) => console.error("Could not save name:", err));
-        }
-        setSuccess("Signup successful! Redirecting...");
-        setTimeout(() => navigate("/chat"), 1500);
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
-        setSuccess("Login successful! Redirecting...");
-        setTimeout(() => navigate("/chat"), 1500);
-      }
-    } catch (error) {
-      setError(handleError(error.code));
-      console.error("Auth error:", error);
-    }
-  };
 
-  // Handle Google sign-in
-  const handleGoogleSignIn = async () => {
-    // Clear previous messages
-    setError("");
-    setSuccess("");
-    
+    if (!email) return setError("Please enter your email address.");
+    if (!password) return setError("Please enter your password.");
+
     try {
-      await signInWithPopup(auth, googleProvider);
-      setSuccess("Google Sign-In successful! Redirecting...");
-      setTimeout(() => navigate("/chat"), 1500);
+      if (activeTab === "Sign Up") await signup({ name, email, password });
+      else await login({ email, password });
     } catch (error) {
-      setError(handleError(error.code));
-      console.error("Google auth error:", error);
+      setError(error.message);
     }
   };
 
@@ -119,9 +63,9 @@ const LoginSignup = () => {
       {/* Status Messages */}
       <div className="message-container">
         {error && <div className="message error">{error}</div>}
-        {success && <div className="message success">{success}</div>}
       </div>
 
+      <form onSubmit={handleSubmit} noValidate>
       {/* Input Fields */}
       <div className="inputs">
         {activeTab === "Sign Up" && (
@@ -160,12 +104,14 @@ const LoginSignup = () => {
       {/* Tab Buttons */}
       <div className="button-container">
         <button 
+          type="button"
           className={activeTab === "Sign Up" ? "button active" : "button"} 
           onClick={() => setActiveTab("Sign Up")}
         >
           Sign Up
         </button>
         <button 
+          type="button"
           className={activeTab === "Login" ? "button active" : "button"} 
           onClick={() => setActiveTab("Login")}
         >
@@ -174,20 +120,11 @@ const LoginSignup = () => {
       </div>
 
       {/* Action Button */}
-      <button className="login-action-button" onClick={handleSubmit}>
+      <button type="submit" className="login-action-button">
         {activeTab}
       </button>
 
-      {/* Divider */}
-      <div className="divider">
-        <span>or</span>
-      </div>
-
-      {/* Google Sign-In Button */}
-      <button className="google-button" onClick={handleGoogleSignIn}>
-        <img src={googleIcon} alt="Google" className="google-icon" /> 
-        Sign in with Google
-      </button>
+      </form>
     </div>
     </div>
   );
