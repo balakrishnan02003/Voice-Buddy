@@ -2,6 +2,7 @@
   "installCommand": "npm ci --prefix server && npm ci --prefix voice-buddy",
   "buildCommand": "CI=false npm run build --prefix voice-buddy",
   "outputDirectory": "voice-buddy/build",
+  "regions": ["sin1"],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/(.*)", "destination": "/index.html" }
