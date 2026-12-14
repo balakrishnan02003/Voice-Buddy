@@ -1,7 +1,19 @@
+import net from "node:net";
 import pg from "pg";
 import { config } from "./config.js";
 
-export const pool = new pg.Pool({ connectionString: config.databaseUrl });
+// Node gives each address of a host only 250 ms to connect by default. That is too short
+// on a small cloud instance, and every attempt to reach the database then times out.
+net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
+
+export const pool = new pg.Pool({
+  connectionString: config.databaseUrl,
+  connectionTimeoutMillis: 20000,
+  keepAlive: true,
+});
+
+// A hosted database closes idle connections. Without a listener that would crash the server.
+pool.on("error", (error) => console.error("Idle database connection lost:", error.message));
 
 export const query = (text, params) => pool.query(text, params);
 
