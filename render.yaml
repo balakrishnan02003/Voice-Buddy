@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: voicebuddy
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --prefix server && npm ci --prefix voice-buddy --include=dev && CI=false npm run build --prefix voice-buddy
+    startCommand: npm start --prefix server
+    healthCheckPath: /api/auth/me
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false

@@ -56,6 +56,12 @@ cd ../server && npm install && npm run db:setup && NODE_ENV=production npm start
 
 Set `DATABASE_URL`, `SESSION_SECRET` and `GEMINI_API_KEY` on your host. Production mode expects HTTPS, because the session cookie is marked secure.
 
+## Deploy to Render
+
+1. Create a hosted PostgreSQL database, for example on [Neon](https://neon.tech), and create the tables with `npm run db:setup`.
+2. In Render, choose **New > Blueprint** and select this repository. `render.yaml` holds the build settings.
+3. Enter `DATABASE_URL` and `GEMINI_API_KEY` when asked. Render generates `SESSION_SECRET`.
+
 ## Deploy to Vercel
 
 1. Create a hosted PostgreSQL database, for example on [Neon](https://neon.tech).
