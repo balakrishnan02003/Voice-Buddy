@@ -56,6 +56,15 @@ cd ../server && npm install && npm run db:setup && NODE_ENV=production npm start
 
 Set `DATABASE_URL`, `SESSION_SECRET` and `GEMINI_API_KEY` on your host. Production mode expects HTTPS, because the session cookie is marked secure.
 
+## Deploy to Vercel
+
+1. Create a hosted PostgreSQL database, for example on [Neon](https://neon.tech).
+2. Create the tables once, from your machine, with `DATABASE_URL` in `server/.env` temporarily set to the hosted database: `cd server && npm run db:setup`
+3. Import the repository into Vercel. `vercel.json` already holds the build settings, so keep the root directory as the repository root.
+4. Add the environment variables `DATABASE_URL`, `SESSION_SECRET` and `GEMINI_API_KEY`, then deploy.
+
+Rate limits are kept in memory, so on serverless hosting they apply per instance and are only a soft limit.
+
 ## Security
 
 - Passwords are hashed with bcrypt.
