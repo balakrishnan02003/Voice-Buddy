@@ -4,7 +4,7 @@ import Mainbar from './Mainbar/Mainbar'
 import './ChatPage.css';
 
 const ChatPage = () => {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.innerWidth <= 700);
   
   const toggleSidebar = () => {
     setSidebarCollapsed(!sidebarCollapsed);

@@ -81,7 +81,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
   };
 
   return (
-    <div className={`sidebar ${isCollapsed ? 'collapsed' : ''}`} style={{ minWidth: isCollapsed ? '60px' : '250px' }}>
+    <div className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
       <div className="top">
         <div className="sidebar-header">
           <img
@@ -135,19 +135,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
                             className="rename-input"
                           />
                         ) : (
-                          <p 
-                            className="chat-title" 
-                            style={{
-                              color: '#ffffff', 
-                              fontWeight: 'normal',
-                              display: 'block',
-                              margin: 0,
-                              padding: 0,
-                              whiteSpace: 'normal',
-                              wordBreak: 'break-word',
-                              overflow: 'visible'
-                            }}
-                          >
+                          <p className="chat-title" title={conversation.title}>
                             {conversation.title || "New Chat"}
                           </p>
                         )}

@@ -11,8 +11,7 @@ const Result = () => {
     setGeneratedContent,
     editContentWithAI,
     setShowResults,
-    currentConversation,
-    sidebarCollapsed
+    currentConversation
   } = useContext(Context);
   
   const [showEditModal, setShowEditModal] = useState(false);
@@ -89,9 +88,7 @@ const Result = () => {
   };
 
   return (
-    <div className={`result-container ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
-    {
-    <div className="result-container">
+    <div className="result-page">
       <div className="result-header">
         <button className="back-button" onClick={handleBack}>
           <img src={assets.back_icon || "back-icon.png"} alt="Back" />
@@ -151,8 +148,6 @@ const Result = () => {
         </div>
       )}
     </div>
-}
-</div>
   );
 };
 

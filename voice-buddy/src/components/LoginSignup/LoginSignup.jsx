@@ -5,6 +5,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
+  updateProfile,
 } from "firebase/auth";
 import "./LoginSignup.css";
 
@@ -67,7 +68,12 @@ const LoginSignup = () => {
       }
       
       if (activeTab === "Sign Up") {
-        await createUserWithEmailAndPassword(auth, email, password);
+        const { user } = await createUserWithEmailAndPassword(auth, email, password);
+        if (name.trim()) {
+          // The account already exists here, so a failure must not fail the signup
+          await updateProfile(user, { displayName: name.trim() })
+            .catch((err) => console.error("Could not save name:", err));
+        }
         setSuccess("Signup successful! Redirecting...");
         setTimeout(() => navigate("/chat"), 1500);
       } else {
@@ -98,6 +104,7 @@ const LoginSignup = () => {
   };
 
   return (
+    <div className="login-page">
     <div className="container">
       {/* Logo and App Name */}
       <div className="logo-container">
@@ -181,6 +188,7 @@ const LoginSignup = () => {
         <img src={googleIcon} alt="Google" className="google-icon" /> 
         Sign in with Google
       </button>
+    </div>
     </div>
   );
 };

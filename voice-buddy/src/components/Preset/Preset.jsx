@@ -7,7 +7,6 @@ import "./Preset.css";
 
 const Preset = ({ onBackToMainbar }) => {
   const { presets, savePresets } = useContext(Context);
-  const { setSelectedGenerateFormat } = useContext(Context);
   const [selectedFormat, setSelectedFormat] = useState(null);
   const [showSampleBox, setShowSampleBox] = useState(false);
   const [sampleContent, setSampleContent] = useState("");
@@ -101,9 +100,6 @@ const Preset = ({ onBackToMainbar }) => {
       
       // Update localStorage 
       localStorage.setItem('presets', JSON.stringify(updatedPresets));
-      
-      // Set current format in context
-      setSelectedGenerateFormat(selectedFormat);
       
       // Close the sample box and return to format selection
       setShowSampleBox(false);

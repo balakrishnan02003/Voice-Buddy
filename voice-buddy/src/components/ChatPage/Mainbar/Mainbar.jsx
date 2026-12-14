@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
+import { getAuth } from "firebase/auth";
 import { assets } from "../../../Assets/assets";
 import "./Mainbar.css";
 import { Context } from "../../../context/ContextFile";
@@ -17,7 +18,6 @@ const Mainbar = ({ sidebarCollapsed }) => {
     loading,
     onSent,
     showResultPage,
-    setSelectedGenerateFormat,
     logout
   } = useContext(Context);
   const navigate = useNavigate();
@@ -71,7 +71,7 @@ const Mainbar = ({ sidebarCollapsed }) => {
     if (resultContainerRef.current) {
       resultContainerRef.current.scrollTop = resultContainerRef.current.scrollHeight;
     }
-  }, [currentConversation]);
+  }, [currentConversation, loading, showGenerateOptions]);
 
   // Set showResults based on currentConversation
   useEffect(() => {
@@ -131,8 +131,9 @@ const Mainbar = ({ sidebarCollapsed }) => {
 
   // Get user initials for avatar
   const getUserInitial = () => {
-    const userEmail = "balakrishnanms@gmail.com"; // This would come from your auth context
-    return userEmail.charAt(0).toUpperCase();
+    const user = getAuth().currentUser;
+    const name = user?.displayName || user?.email || "?";
+    return name.charAt(0).toUpperCase();
   };
 
   // Handle generate button
@@ -142,7 +143,6 @@ const Mainbar = ({ sidebarCollapsed }) => {
 
   // Handle format selection
   const handleFormatSelection = (format) => {
-    setSelectedGenerateFormat(format);
     setShowGenerateOptions(false);
     onSent(null, format); // Pass the format directly to onSent
   };
@@ -173,9 +173,7 @@ const Mainbar = ({ sidebarCollapsed }) => {
             </div>
           )}
         </div>
-        <div className="message-content">
-          <p>{msg.content}</p>
-        </div>
+        <div className="message-content">{msg.content}</div>
       </div>
     ));
   };
@@ -267,6 +265,17 @@ const Mainbar = ({ sidebarCollapsed }) => {
             )}
             <div className="result" ref={resultContainerRef}>
               {renderMessages()}
+
+              {loading && (
+                <div className="message ai-message">
+                  <div className="message-avatar">
+                    <div className="ai-avatar">
+                      <img src={assets.logo} alt="AI" />
+                    </div>
+                  </div>
+                  <div className="message-content thinking">Thinking…</div>
+                </div>
+              )}
               
               {/* Generate Options */}
               {showGenerateOptions && renderGenerateOptions()}

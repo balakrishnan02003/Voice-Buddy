@@ -19,7 +19,6 @@ const ContextProvider = (props) => {
   const [showResults, setShowResults] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showGenerateButton, setShowGenerateButton] = useState(false);
-  const [selectedGenerateFormat, setSelectedGenerateFormat] = useState(null);
   const [generatedContent, setGeneratedContent] = useState(null);
   const [showResultPage, setShowResultPage] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -57,6 +56,9 @@ const ContextProvider = (props) => {
     setConversations((prevConversations) => {
       const updatedConversations = prevConversations.filter((conv) => conv.id !== conversationId);
       
+      // Keep the local backup in step, or a deleted chat is restored on reload
+      localStorage.setItem('conversations', JSON.stringify(updatedConversations));
+
       // Update Firestore after deleting conversation
       const auth = getAuth();
       const user = auth.currentUser;
@@ -106,7 +108,6 @@ const ContextProvider = (props) => {
     setShowResults(false);
     setLoading(false);
     setShowGenerateButton(false);
-    setSelectedGenerateFormat(null);
     setGeneratedContent(null);
     setShowResultPage(false);
     setPresets({});
@@ -212,7 +213,6 @@ const ContextProvider = (props) => {
   // Comprehensive onSent method
   const onSent = async (specificPrompt = null, specificFormat = null) => {
     const promptToUse = specificPrompt || input;
-    const formatToUse = specificFormat || selectedGenerateFormat;
   
     setLoading(true);
     setShowResults(true);  
@@ -236,12 +236,11 @@ const ContextProvider = (props) => {
         { role: 'ai', content: deepQuestions[1] || "Let's dive deeper into that." }
       );
   
-    } else if (formatToUse) {
+    } else if (specificFormat) {
       // Generate content based on format
-      const content = await generateContent(formatToUse);
+      const content = await generateContent(specificFormat);
       setGeneratedContent(content);
       setShowResultPage(true);
-      setSelectedGenerateFormat(null);
       setLoading(false);
       return;
     } else {
@@ -440,8 +439,6 @@ const ContextProvider = (props) => {
     onSent,
     newChat,
     showGenerateButton,
-    selectedGenerateFormat,
-    setSelectedGenerateFormat,
     generatedContent,
     setGeneratedContent,
     showResultPage,
